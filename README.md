@@ -1,4 +1,5 @@
-# OBS-Enhanced-Streaming
+# Liberate Twitch's *Enhanced Broadcast*
+
 **This is a guide to use Twitch's Enhanced Broadcast feature with OBS Studio - even if Twitch thinks your GPU is incompatible.**
 
 In 2024, Twitch [announced](https://blog.twitch.tv/en/2024/01/08/introducing-the-enhanced-broadcasting-beta) that it will be possible to encode and transmit multiple resolutions in the same stream.
@@ -278,14 +279,16 @@ You should receive a response in JSON similar to the following **example**:
 
 ## Modify JSON Response
 
-**If you are using an AMD graphics card**, replace all instances of `"obs_nvenc_h264_tex"` with `"h264_texture_amf"` (not currently tested).
+*If you are using an AMD graphics card*, replace all instances of `"obs_nvenc_h264_tex"` with *`"h264_texture_amf"`*.
 
-Any changes should work as long as OBS would accept them under normal conditions:
+Otherwise, if you prefer to use your CPU to encode video instead, you can replace all instances of `"obs_nvenc_h264_tex"` with **`"obs_x264"`**.
+
+Any of these changes should work as long as OBS would accept them under normal conditions:
 
 1. `.encoder_configurations.[].settings`
 2. `.encoder_configurations.[].gpu_scale_type`
 3. `.encoder_configurations.[].framerate`
-4. `.encoder_configurations.[].bitrate_interpolation_points`
+4. `.encoder_configurations.[].bitrate_interpolation_points`; can also be removed altogether
 
 ### Things to Avoid
 
