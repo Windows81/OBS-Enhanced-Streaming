@@ -14,6 +14,8 @@ Let's fix that.
 
 ## Generate Auth Token
 
+You need to use a special, extended livestream token. To retrieve it, you need to perform a `POST` call to `https://ingest.twitch.tv/api/v3/GetClientConfiguration`.
+
 ```sh
 stream_key="live_..."
 printf '{
@@ -294,7 +296,7 @@ Any of these changes should work as long as OBS would accept them under normal c
 
 To prevent Twitch from *repeatedly disconnecting your stream*, avoid
 
-1. Altering any `.ingest_endpoints.authentication` values in the response,
+1. Altering any `.ingest_endpoints.authentication` values in the response; the `"{stream_key}"` must be kept as-is,
 
 2. Removing any elements in `.encoder_configurations` in the response,
 
