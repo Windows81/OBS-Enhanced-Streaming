@@ -6,17 +6,18 @@ In 2024, Twitch [announced](https://blog.twitch.tv/en/2024/01/08/introducing-the
 
 Native support was [introduced in OBS Studio 30.2](https://www.elgato.com/us/en/explorer/news/streaming/obs-studio-30-2-update/) the following year.
 
-OBS Studio requests HTTP data from Twitch, including a (likely) temporary API key specifically to be able to stream with multiple resolutions.
+OBS Studio requests HTTP data from Twitch, including a temporary API key (to renew every few days) specifically to be able to stream with multiple resolutions.
 
-In communicating with Twitch, OBS Studio supplies system information, including on the type of GPU being used.  With this info, Twitch can choose whether you can stream or not.  Graphics cards from NVIDIA get preferential treatment.
+In communicating with Twitch, OBS Studio supplies system information, including on the type of GPU being used.  With this info, Twitch can choose whether you can stream or not.  Graphics cards from NVIDIA get preferential treatment as of April 2026.
 
 Let's fix that.
 
 ## Generate Auth Token
 
-You need to use a special, extended livestream token. To retrieve it, you need to perform a `POST` call to `https://ingest.twitch.tv/api/v3/GetClientConfiguration`.
+You need to use a special, extended livestream token. To retrieve it, you can use `curl` to perform a `POST` call to `https://ingest.twitch.tv/api/v3/GetClientConfiguration`. The body can be modified to suit your needs.
 
 ```sh
+#!/bin/sh
 stream_key="live_..."
 printf '{
   "authentication": "%s",
@@ -93,8 +94,10 @@ printf '{
 ```
 </details>
 
-You should receive a response in JSON similar to the following **example**:
-
+As of April 2026, you should receive a response in JSON similar to the following **template**:
+<details>
+<summary>JSON Output</summary>
+  
 ```json
 {
     "meta": {
@@ -278,12 +281,13 @@ You should receive a response in JSON similar to the following **example**:
     }
 }
 ```
+</details>
 
 ## Modify JSON Response
 
 *If you are using an AMD graphics card*, replace all instances of `"obs_nvenc_h264_tex"` with *`"h264_texture_amf"`*.
 
-Otherwise, if you prefer to use your CPU to encode video instead, you can replace all instances of `"obs_nvenc_h264_tex"` with **`"obs_x264"`**.
+Otherwise, if you prefer to use your CPU to encode video for any or all resolutions, you can replace all instances of `"obs_nvenc_h264_tex"` with *`"obs_x264"`*.
 
 Any of these changes should work as long as OBS would accept them under normal conditions:
 
@@ -301,7 +305,7 @@ To prevent Twitch from *repeatedly disconnecting your stream*, avoid
 2. Removing any elements in `.encoder_configurations` in the response,
 
 3. Or changing values in `.encoder_configurations.[].width` or `.encoder_configurations.[].height` in the response.
-    - You should repeat your `curl` request, but altering:
+    - Instead, you should repeat your `curl` request body, altering:
         - `.preferences.canvas_height`
         - `.preferences.height`
         - `.preferences.canvas_width`
